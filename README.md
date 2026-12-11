@@ -49,7 +49,7 @@ O desenvolvimento foi dividido em quatro etapas:
 
 1. **Pesquisa bibliográfica** de projetos semelhantes.
 2. **Construção do dataset** na plataforma [Roboflow](https://universe.roboflow.com/garbarge-detection/trash-detector-xvu2c/dataset/4), com cerca de **2500 imagens** divididas em treino, validação e teste (3 classes: `GLASS`, `METAL`, `PAPER`; licença CC BY 4.0).
-3. **Treinamento do modelo YOLOv8** em Python (VS Code), com ajuste de hiperparâmetros (otimizador AdamW, *cosine learning rate*, `imgsz=320`), chegando a **91% de precisão**.
+3. **Treinamento do modelo YOLOv8** em Python (VS Code), com ajuste de hiperparâmetros (otimizador AdamW, *cosine learning rate* e *data augmentation*), chegando a **91% de precisão**.
 4. **Integração hardware + software**: a Raspberry Pi captura as imagens, classifica os resíduos, aciona os servomotores e envia os resultados para o servidor de monitoramento remoto.
 
 ## 📊 Resultados
@@ -93,14 +93,14 @@ detector_lixo/
 ├── docs/                    # Imagens do README (modelo 3D)
 ├── eletronica/              # Diagrama elétrico do TrashBot
 ├── programacao/
-│   ├── dataset_yolov8/      # Dataset (Roboflow) no formato YOLOv8
 │   ├── treino_yolo.py       # Treinamento do modelo YOLOv8
 │   ├── server.py            # Script principal da Raspberry Pi (câmera + YOLO + servos + LCD + servidor)
 │   ├── camera_yolo.py       # Detecção em tempo real com a câmera da Raspberry Pi
+│   ├── tirar_foto.py        # Captura de fotos com a PiCamera para novos treinamentos
 │   ├── servo_teste.py       # Teste dos servomotores
 │   ├── lcd.py               # Teste do display LCD
 │   └── ...                  # Outros scripts de teste e versões anteriores
-├── runs/detect/             # Resultados e pesos dos treinamentos (train, train2, train3)
+├── runs/detect/             # Resultados e pesos dos treinamentos e validações
 └── server_trashbot/
     ├── server/              # API Node.js/Express
     └── interface/trashbot/  # Painel de monitoramento React + Vite
@@ -109,6 +109,8 @@ detector_lixo/
 ## 🚀 Como executar
 
 ### 1. Treinar o modelo (opcional)
+
+Baixe o dataset do Roboflow no formato YOLOv8, ajuste o caminho do `data.yaml` em `programacao/treino_yolo.py` e execute:
 
 ```bash
 pip install ultralytics opencv-python
